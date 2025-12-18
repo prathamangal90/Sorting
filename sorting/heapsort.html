@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Heap Sort Visualizer</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        background: #0f172a;
+        color: #e5e7eb;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+      .container {
+        width: 100%;
+        max-width: 900px;
+        background: #020617;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      }
+      h1 {
+        text-align: center;
+        margin-bottom: 10px;
+      }
+      p {
+        text-align: center;
+        color: #94a3b8;
+        margin-top: 0;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin: 20px 0;
+      }
+      button {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 12px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      button:disabled {
+        background: #475569;
+        cursor: not-allowed;
+      }
+
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        height: 260px;
+        gap: 4px;
+        padding: 10px;
+        border-radius: 12px;
+        background: #020617;
+      }
+      .bar {
+        flex: 1;
+        background: #38bdf8;
+        border-radius: 6px 6px 0 0;
+        transition: height 0.3s ease, background 0.3s ease;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        color: #020617;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      .bar.active {
+        background: #facc15;
+      }
+      .bar.sorted {
+        background: #22c55e;
+      }
+
+      @media (max-width: 600px) {
+        .bars {
+          height: 200px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Heap Sort Visualizer</h1>
+      <p>Build a max heap and extract elements one by one</p>
+      <div class="definition">
+        <h3>What is Heap Sort?</h3>
+        <p>
+          Heap Sort is a comparison-based sorting algorithm that uses a Binary Heap data structure. In this method, the array is first arranged into a max heap, where the largest element is placed at the root of the heap. Then, the root element is swapped with the last element of the array and removed from the heap. After this, the heap property is restored using the heapify process. This procedure is repeated until all elements are sorted. Heap Sort is efficient, works well for large datasets, and does not require extra memory.
+        </p>
+      </div>
+
+      <div class="controls">
+        <button onclick="generateArray()">Generate New Array</button>
+        <button onclick="startHeapSort()" id="sortBtn">Start Heap Sort</button>
+      </div>
+
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <script>
+      const barsContainer = document.getElementById("bars");
+      const sortBtn = document.getElementById("sortBtn");
+      let array = [];
+      const SIZE = 20;
+
+      function generateArray() {
+        barsContainer.innerHTML = "";
+        array = [];
+        for (let i = 0; i < SIZE; i++) {
+          const value = Math.floor(Math.random() * 100) + 10;
+          array.push(value);
+          const bar = document.createElement("div");
+          bar.classList.add("bar");
+          bar.style.height = value + "%";
+          bar.textContent = value;
+          barsContainer.appendChild(bar);
+        }
+      }
+
+      async function startHeapSort() {
+        sortBtn.disabled = true;
+        const n = array.length;
+        const bars = document.getElementsByClassName("bar");
+
+        // Build max heap
+        for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+          await heapify(n, i, bars);
+        }
+
+        // Extract elements
+        for (let i = n - 1; i > 0; i--) {
+          [array[0], array[i]] = [array[i], array[0]];
+          bars[0].style.height = array[0] + "%";
+          bars[0].textContent = array[0];
+          bars[i].style.height = array[i] + "%";
+          bars[i].textContent = array[i];
+          bars[i].classList.add("sorted");
+          await heapify(i, 0, bars);
+        }
+        bars[0].classList.add("sorted");
+        sortBtn.disabled = false;
+      }
+
+      async function heapify(n, i, bars) {
+        let largest = i;
+        let left = 2 * i + 1;
+        let right = 2 * i + 2;
+
+        if (left < n && array[left] > array[largest]) largest = left;
+        if (right < n && array[right] > array[largest]) largest = right;
+
+        if (largest !== i) {
+          bars[i].classList.add("active");
+          bars[largest].classList.add("active");
+          await delay(800);
+
+          [array[i], array[largest]] = [array[largest], array[i]];
+          bars[i].style.height = array[i] + "%";
+          bars[i].textContent = array[i];
+          bars[largest].style.height = array[largest] + "%";
+          bars[largest].textContent = array[largest];
+
+          bars[i].classList.remove("active");
+          bars[largest].classList.remove("active");
+          await heapify(n, largest, bars);
+        }
+      }
+
+      function delay(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      generateArray();
+    </script>
+  </body>
+</html>

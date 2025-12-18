@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Insertion Sort Visualizer</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        background: #0f172a;
+        color: #e5e7eb;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+      .container {
+        width: 100%;
+        max-width: 900px;
+        background: #020617;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      }
+      h1 {
+        text-align: center;
+        margin-bottom: 10px;
+      }
+      p {
+        text-align: center;
+        color: #94a3b8;
+        margin-top: 0;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin: 20px 0;
+      }
+      button {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 12px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      button:disabled {
+        background: #475569;
+        cursor: not-allowed;
+      }
+
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        height: 260px;
+        gap: 4px;
+        padding: 10px;
+        border-radius: 12px;
+        background: #020617;
+      }
+      .bar {
+        flex: 1;
+        background: #38bdf8;
+        border-radius: 6px 6px 0 0;
+        transition: height 0.3s ease, background 0.3s ease;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        color: #020617;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      .bar.active {
+        background: #facc15;
+      }
+      .bar.sorted {
+        background: #22c55e;
+      }
+
+      @media (max-width: 600px) {
+        .bars {
+          height: 200px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Insertion Sort Visualizer</h1>
+      <p>Watch how elements are inserted into their correct position</p>
+      <div class="definition">
+        <h3>What is Insertion Sort?</h3>
+        <p>
+          Insertion Sort is a simple and efficient sorting algorithm that works by dividing the list into a sorted and an unsorted part. It takes one element at a time from the unsorted part and compares it with elements in the sorted part, shifting larger elements to the right to make space. The selected element is then inserted into its correct position. This process continues until all elements are arranged in sorted order. It is easy to understand and works well for small datasets or nearly sorted lists.
+        </p>
+      </div>
+
+      <div class="controls">
+        <button onclick="generateArray()">Generate New Array</button>
+        <button onclick="insertionSort()" id="sortBtn">
+          Start Insertion Sort
+        </button>
+      </div>
+
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <script>
+      const barsContainer = document.getElementById("bars");
+      const sortBtn = document.getElementById("sortBtn");
+      let array = [];
+      const SIZE = 20;
+
+      function generateArray() {
+        barsContainer.innerHTML = "";
+        array = [];
+        for (let i = 0; i < SIZE; i++) {
+          const value = Math.floor(Math.random() * 100) + 10;
+          array.push(value);
+          const bar = document.createElement("div");
+          bar.classList.add("bar");
+          bar.style.height = value + "%";
+          bar.textContent = value;
+          barsContainer.appendChild(bar);
+        }
+      }
+
+      async function insertionSort() {
+        sortBtn.disabled = true;
+        const bars = document.getElementsByClassName("bar");
+
+        for (let i = 1; i < array.length; i++) {
+          let key = array[i];
+          let j = i - 1;
+
+          bars[i].classList.add("active");
+          await delay(300);
+
+          while (j >= 0 && array[j] > key) {
+            array[j + 1] = array[j];
+            bars[j + 1].style.height = array[j] + "%";
+            bars[j + 1].textContent = array[j];
+            bars[j + 1].classList.add("active");
+            j--;
+            await delay(1000);
+          }
+
+          array[j + 1] = key;
+          bars[j + 1].style.height = key + "%";
+          bars[j + 1].textContent = key;
+
+          for (let k = 0; k <= i; k++) {
+            bars[k].classList.remove("active");
+            bars[k].classList.add("sorted");
+          }
+        }
+        sortBtn.disabled = false;
+      }
+
+      function delay(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      generateArray();
+    </script>
+  </body>
+</html>

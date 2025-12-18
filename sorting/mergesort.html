@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Merge Sort Visualizer</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        background: #0f172a;
+        color: #e5e7eb;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+      .container {
+        width: 100%;
+        max-width: 900px;
+        background: #020617;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      }
+      h1 {
+        text-align: center;
+        margin-bottom: 10px;
+      }
+      p {
+        text-align: center;
+        color: #94a3b8;
+        margin-top: 0;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin: 20px 0;
+      }
+      button {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 12px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      button:disabled {
+        background: #475569;
+        cursor: not-allowed;
+      }
+
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        height: 260px;
+        gap: 4px;
+        padding: 10px;
+        border-radius: 12px;
+        background: #020617;
+      }
+      .bar {
+        flex: 1;
+        background: #38bdf8;
+        border-radius: 6px 6px 0 0;
+        transition: height 0.3s ease, background 0.3s ease;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        color: #020617;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      .bar.active {
+        background: #facc15;
+      }
+      .bar.sorted {
+        background: #22c55e;
+      }
+
+      @media (max-width: 600px) {
+        .bars {
+          height: 200px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Merge Sort Visualizer</h1>
+      <p>Divide the array, then merge sorted subarrays</p>
+      <div class="definition">
+        <h3>What is merge Sort?</h3>
+        <p>
+          Merge Sort is a sorting algorithm that follows the divide and conquer technique. It divides the given list into smaller sublists until each sublist contains only one element. Then, it repeatedly merges these sublists in a sorted manner to form larger sorted lists. This process continues until the entire list is merged into one sorted list. Merge Sort is efficient for large datasets and always provides good performance because it divides the problem into smaller parts and solves them step by step.
+        </p>
+      </div>
+
+      <div class="controls">
+        <button onclick="generateArray()">Generate New Array</button>
+        <button onclick="startMergeSort()" id="sortBtn">
+          Start Merge Sort
+        </button>
+      </div>
+
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <script>
+      const barsContainer = document.getElementById("bars");
+      const sortBtn = document.getElementById("sortBtn");
+      let array = [];
+      const SIZE = 20;
+
+      function generateArray() {
+        barsContainer.innerHTML = "";
+        array = [];
+        for (let i = 0; i < SIZE; i++) {
+          const value = Math.floor(Math.random() * 100) + 10;
+          array.push(value);
+          const bar = document.createElement("div");
+          bar.classList.add("bar");
+          bar.style.height = value + "%";
+          bar.textContent = value;
+          barsContainer.appendChild(bar);
+        }
+      }
+
+      async function startMergeSort() {
+        sortBtn.disabled = true;
+        await mergeSort(0, array.length - 1);
+        const bars = document.getElementsByClassName("bar");
+        for (let i = 0; i < bars.length; i++) {
+          bars[i].classList.add("sorted");
+        }
+        sortBtn.disabled = false;
+      }
+
+      async function mergeSort(left, right) {
+        if (left >= right) return;
+        const mid = Math.floor((left + right) / 2);
+        await mergeSort(left, mid);
+        await mergeSort(mid + 1, right);
+        await merge(left, mid, right);
+      }
+
+      async function merge(left, mid, right) {
+        const bars = document.getElementsByClassName("bar");
+        let leftArr = array.slice(left, mid + 1);
+        let rightArr = array.slice(mid + 1, right + 1);
+
+        let i = 0,
+          j = 0,
+          k = left;
+
+        while (i < leftArr.length && j < rightArr.length) {
+          bars[k].classList.add("active");
+          await delay(300);
+          if (leftArr[i] <= rightArr[j]) {
+            array[k] = leftArr[i];
+            bars[k].style.height = leftArr[i] + "%";
+            bars[k].textContent = leftArr[i];
+            i++;
+          } else {
+            array[k] = rightArr[j];
+            bars[k].style.height = rightArr[j] + "%";
+            bars[k].textContent = rightArr[j];
+            j++;
+          }
+          bars[k].classList.remove("active");
+          k++;
+        }
+
+        while (i < leftArr.length) {
+          array[k] = leftArr[i];
+          bars[k].style.height = leftArr[i] + "%";
+          bars[k].textContent = leftArr[i];
+          i++;
+          k++;
+          await delay(200);
+        }
+
+        while (j < rightArr.length) {
+          array[k] = rightArr[j];
+          bars[k].style.height = rightArr[j] + "%";
+          bars[k].textContent = rightArr[j];
+          j++;
+          k++;
+          await delay(1500);
+        }
+      }
+
+      function delay(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      generateArray();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quick Sort Visualizer</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        background: #0f172a;
+        color: #e5e7eb;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+      .container {
+        width: 100%;
+        max-width: 900px;
+        background: #020617;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      }
+      h1 {
+        text-align: center;
+        margin-bottom: 10px;
+      }
+      p {
+        text-align: center;
+        color: #94a3b8;
+        margin-top: 0;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin: 20px 0;
+      }
+      button {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 12px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      button:disabled {
+        background: #475569;
+        cursor: not-allowed;
+      }
+
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        height: 260px;
+        gap: 4px;
+        padding: 10px;
+        border-radius: 12px;
+        background: #020617;
+      }
+      .bar {
+        flex: 1;
+        background: #38bdf8;
+        border-radius: 6px 6px 0 0;
+        transition: height 0.3s ease, background 0.3s ease;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        color: #020617;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      .bar.active {
+        background: #facc15;
+      }
+      .bar.pivot {
+        background: #fb7185;
+      }
+      .bar.sorted {
+        background: #22c55e;
+      }
+
+      @media (max-width: 600px) {
+        .bars {
+          height: 200px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Quick Sort Visualizer</h1>
+      <p>Divide the array using a pivot and sort recursively</p>
+      <div class="definition">
+        <h3>What is quick Sort?</h3>
+        <p>
+          Quick Sort is a fast and efficient sorting algorithm that works using the divide and conquer approach. It selects one element as a pivot and rearranges the other elements so that all elements smaller than the pivot come before it and all elements larger than the pivot come after it. This process is called partitioning. The same steps are then applied recursively to the left and right subarrays. Quick Sort is widely used because it is very efficient for large datasets and requires less extra memory compared to many other sorting algorithms.
+        </p>
+      </div>
+
+      <div class="controls">
+        <button onclick="generateArray()">Generate New Array</button>
+        <button onclick="startQuickSort()" id="sortBtn">
+          Start Quick Sort
+        </button>
+      </div>
+
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <script>
+      const barsContainer = document.getElementById("bars");
+      const sortBtn = document.getElementById("sortBtn");
+      let array = [];
+      const SIZE = 20;
+
+      function generateArray() {
+        barsContainer.innerHTML = "";
+        array = [];
+        for (let i = 0; i < SIZE; i++) {
+          const value = Math.floor(Math.random() * 100) + 10;
+          array.push(value);
+          const bar = document.createElement("div");
+          bar.classList.add("bar");
+          bar.style.height = value + "%";
+          bar.textContent = value;
+          barsContainer.appendChild(bar);
+        }
+      }
+
+      async function startQuickSort() {
+        sortBtn.disabled = true;
+        const bars = document.getElementsByClassName("bar");
+        await quickSort(0, array.length - 1, bars);
+        sortBtn.disabled = false;
+      }
+
+      async function quickSort(low, high, bars) {
+        if (low < high) {
+          const pi = await partition(low, high, bars);
+          bars[pi].classList.add("sorted");
+          await quickSort(low, pi - 1, bars);
+          await quickSort(pi + 1, high, bars);
+        } else if (low === high) {
+          bars[low].classList.add("sorted");
+        }
+      }
+
+      async function partition(low, high, bars) {
+        const pivot = array[high];
+        bars[high].classList.add("pivot");
+        let i = low - 1;
+
+        for (let j = low; j < high; j++) {
+          bars[j].classList.add("active");
+          await delay(1000);
+
+          if (array[j] < pivot) {
+            i++;
+            [array[i], array[j]] = [array[j], array[i]];
+            bars[i].style.height = array[i] + "%";
+            bars[i].textContent = array[i];
+            bars[j].style.height = array[j] + "%";
+            bars[j].textContent = array[j];
+          }
+          bars[j].classList.remove("active");
+        }
+
+        [array[i + 1], array[high]] = [array[high], array[i + 1]];
+        bars[i + 1].style.height = array[i + 1] + "%";
+        bars[i + 1].textContent = array[i + 1];
+        bars[high].style.height = array[high] + "%";
+        bars[high].textContent = array[high];
+
+        bars[high].classList.remove("pivot");
+        return i + 1;
+      }
+
+      function delay(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      generateArray();
+    </script>
+  </body>
+</html>
